@@ -117,4 +117,35 @@ class Session
     {
         return self::has('auth_user');
     }
+
+    // ── Rate Limiting ─────────────────────────────────────────
+    public static function checkRateLimit(string $key, int $maxAttempts = 5, int $decaySeconds = 300): bool
+    {
+        $attempts = $_SESSION['rate_' . $key]['attempts'] ?? 0;
+        $lastAttempt = $_SESSION['rate_' . $key]['last'] ?? 0;
+
+        // Resetear si pasó el tiempo de decay
+        if (time() - $lastAttempt > $decaySeconds) {
+            $_SESSION['rate_' . $key] = ['attempts' => 0, 'last' => time()];
+            return true;
+        }
+
+        return $attempts < $maxAttempts;
+    }
+
+    public static function incrementRateLimit(string $key): void
+    {
+        $_SESSION['rate_' . $key]['attempts'] = ($_SESSION['rate_' . $key]['attempts'] ?? 0) + 1;
+        $_SESSION['rate_' . $key]['last'] = time();
+    }
+
+    public static function clearRateLimit(string $key): void
+    {
+        unset($_SESSION['rate_' . $key]);
+    }
+
+    public static function getRateLimitAttempts(string $key): int
+    {
+        return $_SESSION['rate_' . $key]['attempts'] ?? 0;
+    }
 }

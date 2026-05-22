@@ -37,19 +37,28 @@ class AuthController
     // POST /auth/login
     public function login(): void
     {
-        $email    = trim($_POST['email']    ?? '');
-        $password = trim($_POST['password'] ?? '');
+        $ip  = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $key = 'login_' . md5($ip);
 
-        $result = $this->authService->login($email, $password);
-
-        if (!$result['success']) {
-            Session::flash('error', $result['message']);
+        if (!Session::checkRateLimit($key, 5, 300)) {
+            $intentos = Session::getRateLimitAttempts($key);
+            Session::flash('error', "Demasiados intentos fallidos. Espera 5 minutos. (Intento {$intentos}/5)");
             Response::redirect('/auth/login');
+            return;
         }
 
+        $email    = trim($_POST['email']    ?? '');
+        $password = trim($_POST['password'] ?? '');
+        $result = $this->authService->login($email, $password);
+        if (!$result['success']) {
+            Session::incrementRateLimit($key);
+            Session::flash('error', $result['message']);
+            Response::redirect('/auth/login');
+            return;
+        }
+        Session::clearRateLimit($key);
         Response::redirect('/dashboard');
     }
-
     // GET /auth/logout
     public function logout(): void
     {
