@@ -39,6 +39,11 @@
                 </li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
+                    <a class="dropdown-item" href="<?= APP_URL ?>/2fa/setup">
+                        <i class="fa-solid fa-shield-halved me-2"></i><?= Auth::user()['totp_enabled'] ?? 0 ? 'Gestionar 2FA' : 'Activar 2FA' ?>
+                    </a>
+                </li>
+                <li>
                     <a class="dropdown-item" href="<?= APP_URL ?>/auth/logout">
                         <i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión
                     </a>

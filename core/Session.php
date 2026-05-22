@@ -148,4 +148,30 @@ class Session
     {
         return $_SESSION['rate_' . $key]['attempts'] ?? 0;
     }
+
+    // ── CSRF Protection ──────────────────────────────────────
+    public static function csrfToken(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+
+    public static function csrfField(): string
+    {
+        return '<input type="hidden" name="_csrf" value="' . self::csrfToken() . '">';
+    }
+
+    public static function verifyCsrf(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $token = $_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+            if (!hash_equals($_SESSION['csrf_token'] ?? '', $token)) {
+                http_response_code(403);
+                die(json_encode(['error' => 'Token CSRF inválido.']));
+            }
+        }
+    }
+
 }

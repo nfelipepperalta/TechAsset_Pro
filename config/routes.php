@@ -71,3 +71,10 @@ $router->get( '/assets/{id}/rdp',        'AssetController', 'rdp');
 // ── Diagnóstico ───────────────────────────────────────────────
 $router->get( '/diagnostic',      'DiagnosticController', 'index');
 $router->post('/diagnostic/read', 'DiagnosticController', 'read');
+
+// ── 2FA ───────────────────────────────────────────────────────
+$router->get( '/2fa/setup',   'TotpController', 'setup');
+$router->post('/2fa/setup',   'TotpController', 'activate');
+$router->get( '/2fa/verify',  'TotpController', 'verifyForm');
+$router->post('/2fa/verify',  'TotpController', 'verify');
+$router->post('/2fa/disable', 'TotpController', 'disable');

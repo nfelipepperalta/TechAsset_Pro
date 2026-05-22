@@ -57,6 +57,14 @@ class AuthController
             return;
         }
         Session::clearRateLimit($key);
+
+        // Verificar si tiene 2FA habilitado
+        if (!empty($result['user']['totp_enabled'])) {
+            Session::set('totp_pending_user', $result['user']);
+            Response::redirect('/2fa/verify');
+            return;
+        }
+
         Response::redirect('/dashboard');
     }
     // GET /auth/logout
